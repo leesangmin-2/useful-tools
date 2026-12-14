@@ -278,17 +278,22 @@
       els.modeBtns.forEach(function (b) {
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
       });
+      updateStrengthHelp();
       var last = state.regions[state.regions.length - 1];
       if (last) { last.mode = state.mode; render(); scheduleEncode(); updateRegionUI(); }
     });
   });
 
-  els.strength.addEventListener('input', function () {
-    state.strength = parseInt(els.strength.value, 10);
-    els.strengthVal.textContent = state.strength;
+  function updateStrengthHelp() {
     els.strengthHelp.textContent = state.mode === 'pixelate'
       ? '픽셀 한 칸이 ' + state.strength + 'px — 숫자가 클수록 더 강하게 가려집니다.'
       : '흐림 반경 ' + state.strength + 'px — 숫자가 클수록 더 뿌옇게 가려집니다.';
+  }
+
+  els.strength.addEventListener('input', function () {
+    state.strength = parseInt(els.strength.value, 10);
+    els.strengthVal.textContent = state.strength;
+    updateStrengthHelp();
     var last = state.regions[state.regions.length - 1];
     if (last) { last.strength = state.strength; render(); scheduleEncode(); updateRegionUI(); }
   });
