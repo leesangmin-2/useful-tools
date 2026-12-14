@@ -3,7 +3,7 @@
 회원가입 없이, 서버 전송 없이 브라우저에서 바로 쓰는 한국어 무료 도구 모음입니다.
 GitHub Pages로 서비스되며, 모든 파일 처리는 방문자의 브라우저 안에서만 이뤄집니다.
 
-**사이트**: https://leesangmin-2.github.io/k-tools/
+**사이트**: https://leesangmin-2.github.io/useful-tools/
 
 ## 도구
 
