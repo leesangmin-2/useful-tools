@@ -130,7 +130,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-note { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
 
 /* ── 섹션 ─────────────────────────────────────────── */
-.section { padding: 26px 0; }
+.section { padding: 26px 0; scroll-margin-top: 76px; }
 .section-head { margin-bottom: 18px; }
 .section-head h2 { font-size: clamp(20px, 3vw, 26px); }
 .section-head p { color: var(--muted); margin: 0; font-size: 14.5px; }
