@@ -230,11 +230,6 @@
   els.vatIncluded.addEventListener('change', render);
   els.feeVat.addEventListener('change', render);
 
-  try {
-    var stored = localStorage.getItem('toolbox-market');
-    if (stored && MARKETS[stored]) setMarket(stored, true);
-  } catch (e) { /* 저장 차단 환경 무시 */ }
-
   function setMarket(key, applyRate) {
     currentMarket = key;
     els.marketBtns.forEach(function (b) {
@@ -248,7 +243,6 @@
     } else {
       els.feeHelp.textContent = '정산서에 찍힌 실제 수수료율을 넣으세요.';
     }
-    try { localStorage.setItem('toolbox-market', key); } catch (e) {}
     render();
   }
 
