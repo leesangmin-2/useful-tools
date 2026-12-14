@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>얼굴·번호판 1초 모자이크 + 사진 용량 줄이기 | 도구함</title>
+<meta name="description" content="사진에서 얼굴·번호판을 드래그 한 번으로 모자이크하고, JPEG·WebP로 압축해 용량까지 줄이세요. 서버 업로드 없이 브라우저에서만 처리되는 무료 도구.">
+<meta name="theme-color" content="#2563eb">
+<meta property="og:title" content="얼굴·번호판 1초 모자이크 + 사진 용량 줄이기">
+<meta property="og:description" content="드래그하면 즉시 모자이크, 같은 화면에서 용량 압축까지. 파일은 서버로 전송되지 않습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232563eb'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle' fill='white'%3E%F0%9F%A7%B0%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="../index.html"><span class="mark" aria-hidden="true">🧰</span><span>도구함<span class="sub"> &nbsp;무료 웹도구 3종</span></span></a>
+    <nav class="nav" aria-label="도구 바로가기">
+      <a href="mosaic.html" class="active">🖼️ 사진 모자이크</a>
+      <a href="pdf.html">📄 PDF 합치기</a>
+      <a href="margin.html">🧮 마진 계산기</a>
+    </nav>
+    <button class="btn btn-ghost btn-sm header-cta" type="button" data-copy-link>링크 복사</button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap tool-head">
+    <a class="backlink" href="../index.html">← 도구함 홈</a>
+    <h1>🖼️ 얼굴·번호판 1초 모자이크 <span style="white-space:nowrap">+ 사진 용량 줄이기</span></h1>
+    <p class="desc">사진을 올리고 가릴 곳을 드래그하세요. 즉시 모자이크되고, 같은 화면에서 JPEG·WebP로 압축해 용량까지 줄여 저장합니다.</p>
+    <ul class="badges compact">
+      <li><span class="tick">✓</span> 서버 전송 없음</li>
+      <li><span class="tick">✓</span> 회원가입 없음</li>
+      <li><span class="tick">✓</span> 여러 곳 동시에 가리기</li>
+    </ul>
+  </div>
+
+  <div class="wrap section">
+    <div class="tool-grid">
+      <!-- 왼쪽: 사진 -->
+      <div class="panel">
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="사진 파일 선택 또는 끌어다 놓기">
+          <div class="dz-icon" aria-hidden="true">🖼️</div>
+          <strong>사진을 여기로 끌어다 놓거나 눌러서 선택</strong>
+          <span>JPG · PNG · WebP · HEIC(일부 브라우저) / 휴대폰 사진 그대로 OK</span>
+        </div>
+        <input id="file-input" type="file" accept="image/*" hidden>
+
+        <div id="editor" hidden>
+          <div class="canvas-box">
+            <canvas id="preview" width="10" height="10" aria-label="모자이크 편집 화면"></canvas>
+          </div>
+          <div class="row" style="margin-top:12px; align-items:center;">
+            <button class="btn btn-ghost btn-sm" type="button" id="btn-change">다른 사진 열기</button>
+            <span id="photo-meta" style="font-size:12.5px;color:var(--muted);text-align:right;"></span>
+          </div>
+          <p class="note calm" style="margin-top:10px;">
+            <span aria-hidden="true">👆</span>
+            <span>사진 위에서 <strong>가릴 부분을 드래그</strong>하세요. 영역을 여러 개 그릴 수 있고, 오른쪽에서 픽셀/블러와 강도를 바꾸면 바로 반영됩니다.</span>
+          </p>
+        </div>
+
+        <div id="empty-hint" class="empty-note" style="margin-top:14px;">아직 사진이 없습니다. 위에서 사진을 선택해 주세요.</div>
+      </div>
+
+      <!-- 오른쪽: 설정 -->
+      <div class="stack">
+        <div class="panel">
+          <h2>모자이크 설정</h2>
+          <p class="hint">새로 그리는 영역에 적용됩니다.</p>
+
+          <div class="field">
+            <span class="label">가리는 방식</span>
+            <div class="segmented" role="group" aria-label="가리는 방식">
+              <button type="button" data-mode="pixelate" aria-pressed="true">픽셀 모자이크</button>
+              <button type="button" data-mode="blur" aria-pressed="false">블러</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="strength">강도 <span id="strength-val" style="color:var(--brand-dark)">16</span></label>
+            <input id="strength" type="range" min="4" max="48" step="2" value="16">
+            <span class="help" id="strength-help">숫자가 클수록 더 강하게 가려집니다.</span>
+          </div>
+
+          <div class="field">
+            <span class="label">가린 영역 <span id="region-count" style="color:var(--muted);font-weight:600">0곳</span></span>
+            <ul id="region-list" class="chips"></ul>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-undo" disabled>마지막 취소</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-clear" disabled>전체 지우기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>저장 · 용량 줄이기</h2>
+          <p class="hint">형식과 품질을 낮출수록 용량이 줄어듭니다.</p>
+
+          <div class="field">
+            <label for="out-size">저장 크기(긴 변)</label>
+            <select id="out-size">
+              <option value="original">원본 크기 그대로</option>
+              <option value="2560">2560px (고화질)</option>
+              <option value="1920" selected>1920px (블로그·SNS 추천)</option>
+              <option value="1280">1280px (가볍게)</option>
+              <option value="800">800px (아주 가볍게)</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="format">파일 형식</label>
+              <select id="format">
+                <option value="image/jpeg" selected>JPEG</option>
+                <option value="image/webp">WebP (더 작음)</option>
+                <option value="image/png">PNG (무손실·큰 용량)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quality">품질 <span id="quality-val" style="color:var(--brand-dark)">82</span></label>
+              <input id="quality" type="range" min="30" max="100" step="1" value="82">
+            </div>
+          </div>
+
+          <div id="result" class="result" style="margin-top:6px;" hidden>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:12.5px;color:var(--muted);font-weight:700;">저장 예상 용량</span>
+              <span id="out-size-text" class="big">-</span>
+            </div>
+            <dl class="kv" style="margin-top:10px;">
+              <dt>원본</dt><dd id="orig-size-text">-</dd>
+              <dt>변경 후</dt><dd id="new-size-text">-</dd>
+              <dt>절감</dt><dd id="saving-text">-</dd>
+              <dt>해상도</dt><dd id="dims-text">-</dd>
+            </dl>
+            <div id="result-note" style="margin-top:10px;"></div>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="button" id="btn-download" style="margin-top:12px;" disabled>다운로드</button>
+          <p class="help" style="text-align:center;margin-top:8px;">파일은 내 브라우저에서만 만들어집니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="panel">
+        <h2>이렇게 쓰세요</h2>
+        <p class="hint">3단계면 끝납니다.</p>
+        <div class="info-grid">
+          <div class="info"><h3>1. 사진 올리기</h3><p>파일을 끌어다 놓거나 눌러서 선택하세요. 사진은 업로드되지 않고 브라우저에서 열립니다.</p></div>
+          <div class="info"><h3>2. 가릴 곳 드래그</h3><p>얼굴·번호판·명패를 손가락이나 마우스로 문지르듯 지정하면 즉시 가려집니다. 여러 곳도 가능합니다.</p></div>
+          <div class="info"><h3>3. 용량 줄여 저장</h3><p>형식과 품질을 고르고 다운로드. 원본 대비 얼마나 줄었는지 바로 확인할 수 있습니다.</p></div>
+        </div>
+        <p class="note" style="margin-top:16px;">
+          <span aria-hidden="true">💡</span>
+          <span>카카오톡·당근·중고거래에 올릴 사진은 <strong>1920px · JPEG 82</strong>가 가장 무난합니다. 원본 화질이 필요하면 “원본 크기 그대로”를 고르세요.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="panel">
+        <h2>다른 도구</h2>
+        <p class="hint">같은 방식으로 서버 전송 없이 동작합니다.</p>
+        <div class="tools" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+          <a class="tool-card" href="pdf.html" style="text-decoration:none;">
+            <span class="icon" aria-hidden="true">📄</span>
+            <h3>PDF 합치기 · 이미지→PDF</h3>
+            <p>여러 PDF와 사진을 한 파일로 묶어 바로 다운로드.</p>
+          </a>
+          <a class="tool-card" href="margin.html" style="text-decoration:none;">
+            <span class="icon" aria-hidden="true">🧮</span>
+            <h3>셀러 마진 계산기</h3>
+            <p>쿠팡·스마트스토어 순이익과 적정 판매가를 계산.</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="mark" aria-hidden="true">🧰</span><span>도구함</span></a>
+        <p class="about">사진·PDF·계산, 매일 쓰는 작은 일을 브라우저 하나로. 모든 처리는 기기 안에서만 이뤄집니다.</p>
+      </div>
+      <div>
+        <h4>도구</h4>
+        <ul>
+          <li><a href="mosaic.html">사진 모자이크 · 용량 줄이기</a></li>
+          <li><a href="pdf.html">PDF 합치기 · 이미지→PDF</a></li>
+          <li><a href="margin.html">셀러 마진 계산기</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>안내</h4>
+        <ul>
+          <li><a href="../index.html#tools">도구 전체 보기</a></li>
+          <li><a href="#" data-copy-link>이 도구 링크 복사</a></li>
+          <li><a href="https://github.com/leesangmin-2" rel="noopener" target="_blank">만든 사람 GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> 도구함 · 개인 프로젝트</span>
+      <span class="safety"><span aria-hidden="true">🔒</span> 사진은 서버로 전송되지 않습니다</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/mosaic.js"></script>
+</body>
+</html>
